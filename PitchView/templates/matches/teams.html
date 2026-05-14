@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="page-header">
+    <h1 class="page-title">Teams</h1>
+    <p class="page-sub">Club profiles and season stats</p>
+</div>
+
+<div class="selectors-group">
+    <div class="season-selector">
+        <label class="season-label">League</label>
+        <div class="season-tabs">
+        {% for league in leagues %}
+            <a href="?league={{ league }}&season={{ selected_season }}"
+            data-league="{{ league }}"
+            class="season-tab {% if league == selected_league %}active{% endif %}">
+            {{ league }}
+            </a>
+        {% endfor %}
+        </div>
+    </div>
+
+    <div class="season-selector">
+        <label class="season-label">Season</label>
+        <div class="season-tabs">
+        {% for season in seasons %}
+            <a href="?league={{ selected_league }}&season={{ season }}"
+            class="season-tab {% if season == selected_season %}active{% endif %}">
+            {{ season }}
+            </a>
+        {% endfor %}
+        </div>
+    </div>
+</div>
+
+<div class="selector-divider"></div>
+
+<div class="teams-grid">
+    {% for team in team_list %}
+    <a href="{% url 'team_detail' team.id %}" class="team-card-link">
+        <div class="team-card">
+
+        <div class="team-card-top">
+            <div class="team-card-logo">
+            {% if team.logo_url %}
+            <img src="{{ team.logo_url }}" alt="{{ team.name }}" style="width:48px;height:48px;object-fit:contain;">
+            {% else %}
+            {{ team.name|slice:":2"|upper }}
+            {% endif %}
+        </div>
+            <div class="team-card-pts-badge">{{ team.points }} pts</div>
+        </div>
+
+        <h3 class="team-card-name">{{ team.name }}</h3>
+        <p class="team-card-league">{{ team.league }}</p>
+
+        <div class="team-card-record">
+            <div class="record-stat">
+            <span class="record-val">{{ team.wins }}</span>
+            <span class="record-lbl">W</span>
+        </div>
+        <div class="record-divider"></div>
+        <div class="record-stat">
+            <span class="record-val">{{ team.draws }}</span>
+            <span class="record-lbl">D</span>
+        </div>
+        <div class="record-divider"></div>
+        <div class="record-stat">
+            <span class="record-val">{{ team.losses }}</span>
+            <span class="record-lbl">L</span>
+        </div>
+      </div>
+
+        <div class="team-card-footer">
+            GF {{ team.goals_for }} &nbsp;·&nbsp; GA {{ team.goals_against }} &nbsp;·&nbsp; GD {{ team.goal_difference }}
+        </div>
+
+    </div>
+    </a>
+    {% empty %}
+    <div class="empty-state">No teams found for this league and season.</div>
+    {% endfor %}
+</div>
+
+{% endblock %}

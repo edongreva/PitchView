@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="page-header">
+    <h1 class="page-title">Standings</h1>
+</div>
+
+<div class="selectors-group">
+    <div class="season-selector">
+        <label class="season-label">League</label>
+        <div class="season-tabs">
+        {% for league in leagues %}
+            <a href="?league={{ league }}&season={{ selected_season }}"
+            data-league="{{ league }}"
+            class="season-tab {% if league == selected_league %}active{% endif %}">
+            {{ league }}
+            </a>
+        {% endfor %}
+        </div>
+    </div>
+
+    <div class="season-selector">
+        <label class="season-label">Season</label>
+        <div class="season-tabs">
+        {% for season in seasons %}
+            <a href="?league={{ selected_league }}&season={{ season }}"
+            class="season-tab {% if season == selected_season %}active{% endif %}">
+            {{ season }}
+            </a>
+        {% endfor %}
+        </div>
+    </div>
+</div>
+
+<div class="selector-divider"></div>
+
+<div class="table-wrapper">
+    <table class="standings-table">
+        <thead>
+        <tr>
+            <th class="col-pos">#</th>
+            <th class="col-club text-left">Club</th>
+            <th class="col-stat">P</th>
+            <th class="col-stat">W</th>
+            <th class="col-stat">D</th>
+            <th class="col-stat">L</th>
+            <th class="col-stat hide-mobile">GD</th>
+            <th class="col-pts">Pts</th>
+        </tr>
+        </thead>
+        <tbody>
+        {% for team in teams %}
+        <tr class="standing-row {% if team.zone %}zone-{{ team.zone }}{% endif %}">
+
+        <td class="col-pos">
+            <span class="pos-number">{{ forloop.counter }}</span>
+        </td>
+
+        <td class="col-club">
+            <div class="club-cell">
+            <div class="club-logo">
+                {% if team.logo_url %}
+                <img src="{{ team.logo_url }}" alt="{{ team.name }}" style="width:28px;height:28px;object-fit:contain;">
+                 {% else %}
+                {{ team.name|slice:":2"|upper }}
+                {% endif %}
+            </div>
+                <span class="club-name">{{ team.name }}</span>
+            </div>
+        </td>
+
+            <td class="col-stat">{{ team.wins|add:team.draws|add:team.losses }}</td>
+            <td class="col-stat">{{ team.wins }}</td>
+            <td class="col-stat">{{ team.draws }}</td>
+            <td class="col-stat">{{ team.losses }}</td>
+            <td class="col-stat hide-mobile">{{ team.goal_difference }}</td>
+            <td class="col-pts"><span class="pts-pill">{{ team.points }}</span></td>
+
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="8" class="empty-message">No data for this league and season.</td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="zone-legend">
+    <div class="zone-item"><span class="zone-dot ucl-dot"></span> Champions League</div>
+    <div class="zone-item"><span class="zone-dot uel-dot"></span> Europa League</div>
+    <div class="zone-item"><span class="zone-dot playoff-dot"></span> Relegation Playoff</div>
+    <div class="zone-item"><span class="zone-dot rel-dot"></span> Relegation</div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+{% block title %}Search — PitchView{% endblock %}
+{% block content %}
+
+<div class="page-header">
+    <h1 class="page-title">Results for "{{ query }}"</h1>
+</div>
+
+{% if teams %}
+<h3 style="margin:1.5rem 0 0.75rem;font-size:0.8rem;text-transform:uppercase;letter-spacing:0.08em;opacity:0.5;">Teams</h3>
+<div style="display:flex;flex-direction:column;gap:8px;max-width:520px;">
+    {% for team in teams %}
+    <a href="{% url 'team_detail' team.pk %}" style="
+        display:flex;align-items:center;gap:14px;
+        padding:12px 16px;border-radius:10px;
+        background:#1a1d2e;border:1px solid #2e3250;
+        text-decoration:none;color:#e2e8f0;
+        transition:background 0.15s;
+    " onmouseover="this.style.background='#2e3250'"
+      onmouseout="this.style.background='#1a1d2e'">
+        {% if team.logo_url %}
+            <img src="{{ team.logo_url }}" alt="{{ team.name }}"
+                 style="width:36px;height:36px;object-fit:contain;flex-shrink:0;">
+        {% else %}
+            <div style="width:36px;height:36px;border-radius:50%;background:#2e3250;
+                        display:flex;align-items:center;justify-content:center;
+                        font-weight:700;font-size:0.85rem;flex-shrink:0;">
+                {{ team.name|slice:":2"|upper }}
+            </div>
+        {% endif %}
+        <div>
+            <div style="font-weight:600;font-size:0.95rem;">{{ team.name }}</div>
+            <div style="font-size:0.75rem;opacity:0.45;margin-top:2px;">{{ team.league }}</div>
+        </div>
+    </a>
+    {% endfor %}
+</div>
+{% endif %}
+
+{% if players %}
+<h3 class="section-label" style="margin:2rem 0 0.75rem;font-size:0.8rem;text-transform:uppercase;letter-spacing:0.08em;opacity:0.5;">Players</h3>
+<div class="table-wrapper">
+    <table class="standings-table">
+        <thead>
+            <tr>
+                <th class="text-left">Name</th>
+                <th class="text-left">Team</th>
+                <th>Position</th>
+                <th>Goals</th>
+                <th>Assists</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for p in players %}
+            <tr>
+                <td><a href="{% url 'player_detail' p.pk %}">{{ p.name }}</a></td>
+                <td>{{ p.team.name|default:"—" }}</td>
+                <td>{{ p.position|default:"—" }}</td>
+                <td>{{ p.goals|default:"0" }}</td>
+                <td>{{ p.assists|default:"0" }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+
+{% if not teams and not players and query %}
+<p style="margin-top:3rem;text-align:center;opacity:0.4;">No results found for "{{ query }}".</p>
+{% endif %}
+
+{% endblock %}

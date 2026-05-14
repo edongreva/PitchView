@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="pd-header">
+
+    <div class="pd-image-placeholder">
+        {% if player.photo_url %}
+            <img src="{{ player.photo_url }}" alt="{{ player.name }}" class="pd-photo">
+        {% else %}
+            <span class="pd-initials">{{ player.name|slice:":1"|upper }}</span>
+        {% endif %}
+    </div>
+
+    <div class="pd-header-info">
+        <p class="pd-team-label">
+        {% if player.team.logo_url %}
+            <img src="{{ player.team.logo_url }}" alt="{{ player.team.name }}" style="width:28px;height:28px;object-fit:contain;vertical-align:middle;margin-right:6px;">
+        {% else %}
+            <span class="pd-team-logo">{{ player.team.name|slice:":2"|upper }}</span>
+        {% endif %}
+        {{ player.team.name }}
+        </p>
+        <h1 class="pd-name">{{ player.name }}</h1>
+
+        <div class="pd-meta-row">
+        {% if player.nationality %}
+        <div class="pd-meta-item">
+            <span class="pd-meta-label">Nationality</span>
+            <span class="pd-meta-val">{{ player.nationality }}</span>
+        </div>
+        {% endif %}
+        {% if player.age %}
+        <div class="pd-meta-item">
+            <span class="pd-meta-label">Age</span>
+            <span class="pd-meta-val">{{ player.age }}</span>
+        </div>
+        {% endif %}
+        <div class="pd-meta-item">
+            <span class="pd-meta-label">League</span>
+            <span class="pd-meta-val">{{ player.team.league }}</span>
+        </div>
+        <div class="pd-meta-item">
+            <span class="pd-meta-label">Season</span>
+            <span class="pd-meta-val">{{ player.team.season }}</span>
+        </div>
+        </div>
+    </div>
+
+</div>
+
+{% if all_seasons|length > 1 %}
+<div class="season-switcher">
+    {% for sid, sname, tname in all_seasons %}
+    <a href="{% url 'player_detail' sid %}"
+       class="season-pill{% if sid == player.id %} season-pill-active{% endif %}">
+        {{ sname }} · {{ tname }}
+    </a>
+    {% endfor %}
+</div>
+{% endif %}
+
+<style>
+.season-switcher {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 12px 20px;
+    background: #1a1a2e;
+    border-bottom: 1px solid #2a2a4a;
+}
+.season-pill {
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-decoration: none;
+    background: #2a2a4a;
+    color: #94a3b8;
+}
+.season-pill-active {
+    background: #4ade80;
+    color: #0f0f1a;
+}
+</style>
+
+<div class="pd-stat-cards">
+
+    <div class="pd-stat-card">
+        <span class="pd-stat-icon">⚽</span>
+        <span class="pd-stat-num green">{{ player.goals }}</span>
+        <span class="pd-stat-lbl">Goals</span>
+    </div>
+
+    <div class="pd-stat-card">
+        <span class="pd-stat-icon">🎯</span>
+        <span class="pd-stat-num blue">{{ player.assists }}</span>
+        <span class="pd-stat-lbl">Assists</span>
+    </div>
+
+    <div class="pd-stat-card">
+        <span class="pd-stat-icon">📋</span>
+        <span class="pd-stat-num">{{ player.appearances }}</span>
+        <span class="pd-stat-lbl">Appearances</span>
+    </div>
+
+    <div class="pd-stat-card">
+        <span class="pd-stat-icon">🔥</span>
+        <span class="pd-stat-num orange">{{ goal_contributions }}</span>
+        <span class="pd-stat-lbl">Contributions</span>
+    </div>
+
+</div>
+
+<div class="pd-section">
+    <h2 class="td-section-title">Performance</h2>
+
+    <div class="pd-perf-grid">
+
+        <div class="pd-perf-item">
+        <div class="pd-perf-label">Goals per Game</div>
+        <div class="pd-perf-bar-wrap">
+            <div class="pd-perf-bar green-bar" data-width="{{ goals_bar }}"></div>
+        </div>
+            <div class="pd-perf-val">{{ goals_per_game }}</div>
+        </div>
+
+        <div class="pd-perf-item">
+        <div class="pd-perf-label">Assists per Game</div>
+        <div class="pd-perf-bar-wrap">
+            <div class="pd-perf-bar blue-bar" data-width="{{ assists_bar }}"></div>
+        </div>
+            <div class="pd-perf-val">{{ assists_per_game }}</div>
+        </div>
+
+        <div class="pd-perf-item">
+        <div class="pd-perf-label">Goal Contributions</div>
+        <div class="pd-perf-bar-wrap">
+            <div class="pd-perf-bar orange-bar" data-width="{{ contributions_bar }}"></div>
+        </div>
+            <div class="pd-perf-val">{{ goal_contributions }}</div>
+        </div>
+
+    </div>
+</div>
+
+<a href="{% url 'players' %}" class="back-link">← Back to Players</a>
+
+<script>
+    document.querySelectorAll('.pd-perf-bar').forEach(bar => {
+        bar.style.width = bar.dataset.width + '%';
+    });
+</script>
+
+{% endblock %}

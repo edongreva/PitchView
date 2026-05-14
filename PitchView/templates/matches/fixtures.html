@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="page-header">
+    <h1 class="page-title">Match Center</h1>
+    <p class="page-sub">Results, fixtures, and live scores</p>
+</div>
+
+<div class="selectors-group">
+    <div class="season-selector">
+        <label class="season-label">Season</label>
+        <div class="season-tabs">
+        {% for season in seasons %}
+            <a href="?season={{ season }}"
+            class="season-tab {% if season == selected_season %}active{% endif %}">
+            {{ season }}
+            </a>
+        {% endfor %}
+        </div>
+    </div>
+</div>
+
+<div class="selector-divider"></div>
+
+{% if grouped_matches %}
+    {% for group in grouped_matches %}
+
+    <div class="date-group">
+        <div class="date-label">{{ group.date|date:"l, d F Y" }}</div>
+
+        <div class="match-group">
+        {% for match in group.matches %}
+        <div class="match-card">
+
+            <div class="mc-team mc-home">
+            <div class="mc-logo">
+                {% if match.home_team.logo_url %}
+                <img src="{{ match.home_team.logo_url }}" alt="{{ match.home_team.name }}">
+                {% else %}
+                {{ match.home_team.name|slice:":2"|upper }}
+                {% endif %}
+            </div>
+            <span class="mc-name">{{ match.home_team.name }}</span>
+            </div>
+
+            <div class="mc-centre">
+            {% if match.status == 'ft' %}
+                <div class="mc-score">
+                <span class="mc-goals {% if match.home_score > match.away_score %}mc-winner{% endif %}">{{ match.home_score }}</span>
+                <span class="mc-dash">–</span>
+                <span class="mc-goals {% if match.away_score > match.home_score %}mc-winner{% endif %}">{{ match.away_score }}</span>
+                </div>
+                <span class="status-badge status-ft">FT</span>
+
+            {% elif match.status == 'live' %}
+                <div class="mc-score">
+                <span class="mc-goals mc-live-score">{{ match.home_score }}</span>
+                <span class="mc-dash">–</span>
+                <span class="mc-goals mc-live-score">{{ match.away_score }}</span>
+                </div>
+                <span class="status-badge status-live">
+                <span class="live-dot"></span> LIVE
+                </span>
+
+            {% else %}
+                <div class="mc-kickoff">{{ match.match_date|date:"D d M" }}</div>
+                <span class="status-badge status-upcoming">Upcoming</span>
+            {% endif %}
+            </div>
+
+            <div class="mc-team mc-away">
+            <span class="mc-name">{{ match.away_team.name }}</span>
+            <div class="mc-logo">
+                {% if match.away_team.logo_url %}
+                <img src="{{ match.away_team.logo_url }}" alt="{{ match.away_team.name }}">
+                {% else %}
+                {{ match.away_team.name|slice:":2"|upper }}
+                {% endif %}
+            </div>
+            </div>
+
+        </div>
+        {% endfor %}
+        </div>
+    </div>
+
+    {% endfor %}
+
+{% else %}
+    <div class="empty-state">
+        <p>No fixtures found for this season.</p>
+    </div>
+{% endif %}
+
+{% endblock %}

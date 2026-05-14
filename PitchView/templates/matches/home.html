@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div id="fav-section" style="display:none;" class="fav-banner">
+    <div class="fav-banner-left">
+        <div class="fav-banner-logo" id="fav-logo"></div>
+        <div class="fav-banner-info">
+        <p class="fav-banner-label">Your Favorite Team</p>
+        <h2 class="fav-banner-name" id="fav-name"></h2>
+        <p class="fav-banner-meta" id="fav-meta"></p>
+        </div>
+    </div>
+    <div class="fav-banner-stats">
+        <div class="fav-mini-stat"><span id="fav-wins"></span><span class="fav-mini-lbl">W</span></div>
+        <div class="fav-mini-stat"><span id="fav-draws"></span><span class="fav-mini-lbl">D</span></div>
+        <div class="fav-mini-stat"><span id="fav-losses"></span><span class="fav-mini-lbl">L</span></div>
+        <div class="fav-mini-stat"><span id="fav-points" class="fav-pts"></span><span class="fav-mini-lbl">Pts</span></div>
+    </div>
+    <a id="fav-link" href="#" class="fav-banner-btn">View Team →</a>
+</div>
+
+<div id="fav-prompt" class="fav-prompt">
+    <span>⭐ No favorite team set —</span>
+    <a href="{% url 'teams' %}">Pick one from Teams</a>
+</div>
+
+<section class="hero">
+    <p class=""hero-label">Live | Scores | Stats</p>
+    <h1 class="hero-title">View The Pitch,<br />by the Numbers.</h1>
+    <p class="hero-sub">
+        Follow every match, track your favorite teams and players, and explore stats -- all in one place.
+    </p>
+    <a href="{% url 'fixtures' %}" class="hero-btn">Explore Fixtures</a>
+</section>
+
+<section class="explore">
+    <h2 class="explore-heading">Explore</h2>
+
+    <div class="cards-grid">
+        <a href="{% url 'standings' %}" class="card-link">
+            <div class="card">
+                <div class="card-icon">🏆</div>
+                <h3 class="card-title">Standings</h3>
+                <p class="card-desc">View the current league table with points, wins, losses, and goal difference.</p>
+            </div>
+        </a>
+
+         <a href="{% url 'fixtures' %}" class="card-link">
+            <div class="card">
+                <div class="card-icon">📅</div>
+                <h3 class="card-title">Fixtures</h3>
+                <p class="card-desc">Browse upcoming matches and past results across all competitions.</p>
+            </div>
+        </a>
+
+        <a href="{% url 'teams' %}" class="card-link">
+            <div class="card">
+                <div class="card-icon">🛡️</div>
+                <h3 class="card-title">Teams</h3>
+                <p class="card-desc">Explore clubs and performances.</p>
+            </div>
+        </a>
+
+        <a href="{% url 'players' %}" class="card-link">
+            <div class="card">
+                <div class="card-icon">👤</div>
+                <h3 class="card-title">Players</h3>
+                <p class="card-desc">Search players, goals, assists, and detailed match stats.</p>
+            </div>
+        </a>
+
+    </div>
+</section>
+
+<script>
+    const fav = JSON.parse(localStorage.getItem('pitchview_fav_team'));
+    if (fav) {
+        document.getElementById('fav-section').style.display = 'flex';
+        document.getElementById('fav-prompt').style.display  = 'none';
+
+        const logoEl = document.getElementById('fav-logo');
+    if (fav.logo_url) {
+        logoEl.innerHTML = `<img src="${fav.logo_url}" alt="${fav.name}"
+            style="width:48px;height:48px;object-fit:contain;">`;
+        logoEl.style.background    = 'none';
+        logoEl.style.border        = 'none';
+        logoEl.style.borderRadius  = '0';
+        logoEl.style.width         = '48px';
+        logoEl.style.height        = '48px';
+    } else {
+        logoEl.textContent = fav.name.slice(0, 2).toUpperCase();
+    }
+
+        document.getElementById('fav-name').textContent    = fav.name;
+        document.getElementById('fav-meta').textContent    = fav.league + ' · ' + fav.season;
+        document.getElementById('fav-wins').textContent    = fav.wins;
+        document.getElementById('fav-draws').textContent   = fav.draws;
+        document.getElementById('fav-losses').textContent  = fav.losses;
+        document.getElementById('fav-points').textContent  = fav.points;
+        document.getElementById('fav-link').href = '/team/by-name/?name=' + encodeURIComponent(fav.name);
+    } else {
+        document.getElementById('fav-section').style.display = 'none';
+        document.getElementById('fav-prompt').style.display  = 'flex';
+    }
+</script>
+
+{% endblock %}

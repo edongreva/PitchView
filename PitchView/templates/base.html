@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PitchView</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+
+    <nav>
+        <a class="nav-logo" href="/" style="margin-right:24px;">PitchView</a>
+        <ul class="nav-links">
+            <li><a href="{% url 'fixtures' %}">Fixtures</a></li>
+            <li><a href="{% url 'standings' %}">Standings</a></li>
+            <li><a href="{% url 'teams' %}">Teams</a></li>
+            <li><a href="{% url 'players' %}">Players</a></li>
+        </ul>
+
+       <div class="nav-search" style="position:relative;">
+    <form action="/search/" method="get" id="search-form" autocomplete="off">
+        <input type="text" name="q" id="search-input" placeholder="Search teams or players…">
+        <button type="submit">⌕</button>
+    </form>
+    <div id="search-dropdown" style="
+        display:none;position:absolute;top:100%;left:0;right:0;
+        background:#1e2130;border:1px solid #2e3250;border-radius:8px;
+        z-index:1000;max-height:320px;overflow-y:auto;
+        box-shadow:0 8px 24px rgba(0,0,0,0.4);margin-top:4px;
+    "></div>
+</div>
+
+<script>
+(function(){
+    const input    = document.getElementById('search-input');
+    const dropdown = document.getElementById('search-dropdown');
+    let timer;
+
+    input.addEventListener('input', function(){
+        clearTimeout(timer);
+        const q = this.value.trim();
+        if(q.length < 2){ dropdown.style.display='none'; return; }
+        timer = setTimeout(function(){
+            fetch('/search/autocomplete/?q=' + encodeURIComponent(q))
+            .then(r => r.json())
+            .then(data => {
+                if(!data.results.length){ dropdown.style.display='none'; return; }
+                dropdown.innerHTML = data.results.map(r => `
+                    <a href="${r.url}" style="
+                        display:flex;align-items:center;gap:10px;
+                        padding:10px 14px;color:#e2e8f0;text-decoration:none;
+                        border-bottom:1px solid #2e3250;font-size:0.875rem;
+                    " onmouseover="this.style.background='#2e3250'"
+                      onmouseout="this.style.background='none'">
+                        <span style="
+                            font-size:0.65rem;padding:2px 6px;border-radius:4px;
+                            background:${r.type==='team'?'#3b82f6':'#10b981'};color:#fff;
+                            text-transform:uppercase;font-weight:700;flex-shrink:0;
+                        ">${r.type}</span>
+                        <span>${r.label}</span>
+                        ${r.sub ? `<span style="opacity:0.45;font-size:0.75rem;margin-left:auto;">${r.sub}</span>` : ''}
+                    </a>`).join('');
+                dropdown.style.display='block';
+            });
+        }, 220);
+    });
+
+    document.addEventListener('click', function(e){
+        if(!e.target.closest('.nav-search')) dropdown.style.display='none';
+    });
+})();
+</script>
+
+    </nav>
+
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer>
+        &copy; 2026 PitchView | Soccer Stats
+    </footer>
+
+</body>
+</html>

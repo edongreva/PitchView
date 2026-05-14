@@ -1,0 +1,258 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="td-header">
+    <div class="td-logo">
+        {% if team.logo_url %}
+            <img src="{{ team.logo_url }}" alt="{{ team.name }}" style="width:64px;height:64px;object-fit:contain;">
+        {% else %}
+            {{ team.name|slice:":2"|upper }}
+        {% endif %}
+    </div>
+    <div class="td-header-info">
+        <h1 class="td-name">{{ team.name }}</h1>
+        <p class="td-meta">{{ team.league }} &nbsp;·&nbsp; {{ team.season }}</p>
+    </div>
+</div>
+
+<div class="fav-btn-wrap">
+    <button
+        class="fav-btn"
+        id="fav-btn"
+        data-team-id="{{ team.id }}"
+        data-team-name="{{ team.name }}"
+        data-team-league="{{ team.league }}"
+        data-team-season="{{ team.season }}"
+        data-team-points="{{ team.points }}"
+        data-team-wins="{{ team.wins }}"
+        data-team-draws="{{ team.draws }}"
+        data-team-losses="{{ team.losses }}"
+        data-team-logo="{{ team.logo_url }}"
+        onclick="setFavoriteTeam(this)">
+        ☆ Set as Favorite
+    </button>
+</div>
+
+{% if all_seasons|length > 1 %}
+<div class="season-switcher">
+    {% for sid, sname in all_seasons %}
+    <a href="{% url 'team_detail' sid %}"
+       class="season-pill{% if sid == team.id %} season-pill-active{% endif %}">
+        {{ sname }}
+    </a>
+    {% endfor %}
+</div>
+{% endif %}
+
+<style>
+.season-switcher {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 12px 20px;
+    background: #1a1a2e;
+    border-bottom: 1px solid #2a2a4a;
+}
+.season-pill {
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-decoration: none;
+    background: #2a2a4a;
+    color: #94a3b8;
+}
+.season-pill-active {
+    background: #4ade80;
+    color: #0f0f1a;
+}
+
+.td-logo {
+    background: none !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    width: auto !important;
+    height: auto !important;
+}
+.td-logo img {
+    width: 72px;
+    height: 72px;
+    object-fit: contain;
+}
+
+.status-live {
+    background: #dc2626;
+    color: #fff;
+    animation: pulse 1.5s infinite;
+}
+.status-upcoming {
+    background: #2a2a4a;
+    color: #94a3b8;
+    font-size: 0.7rem;
+}
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.6; }
+}
+
+.match-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+</style>
+
+<div class="td-stats-bar">
+    <div class="td-stat">
+        <span class="td-stat-val">{{ played }}</span>
+        <span class="td-stat-lbl">Played</span>
+    </div>
+    <div class="td-stat">
+        <span class="td-stat-val">{{ team.wins }}</span>
+        <span class="td-stat-lbl">Wins</span>
+    </div>
+    <div class="td-stat">
+        <span class="td-stat-val">{{ team.draws }}</span>
+        <span class="td-stat-lbl">Draws</span>
+    </div>
+    <div class="td-stat">
+        <span class="td-stat-val">{{ team.losses }}</span>
+        <span class="td-stat-lbl">Losses</span>
+    </div>
+    <div class="td-stat">
+        <span class="td-stat-val">{{ team.goals_for }}</span>
+        <span class="td-stat-lbl">GF</span>
+    </div>
+    <div class="td-stat">
+        <span class="td-stat-val">{{ team.goals_against }}</span>
+        <span class="td-stat-lbl">GA</span>
+    </div>
+    <div class="td-stat">
+        <span class="td-stat-val">{{ team.goal_difference }}</span>
+        <span class="td-stat-lbl">GD</span>
+    </div>
+    <div class="td-stat td-stat-pts">
+        <span class="td-stat-val green">{{ team.points }}</span>
+        <span class="td-stat-lbl">Pts</span>
+    </div>
+</div>
+
+<div class="td-section">
+    <h2 class="td-section-title">
+        Squad
+        {% if roster_note %}
+        <span style="font-size:0.75rem;font-weight:400;color:#94a3b8;margin-left:8px;">
+            (last available: {{ roster_note }})
+        </span>
+        {% endif %}
+    </h2>
+
+    <div class="table-wrapper">
+        <table class="standings-table">
+        <thead>
+            <tr>
+            <th class="text-left">Player</th>
+            <th class="text-left">Position</th>
+            <th>Goals</th>
+            <th>Assists</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for player in players %}
+            <tr>
+            <td class="player-name">{{ player.name }}</td>
+            <td><span class="position-badge">{{ player.position }}</span></td>
+            <td class="text-center stat-goals">{{ player.goals }}</td>
+            <td class="text-center stat-assists">{{ player.assists }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+            <td colspan="4" class="empty-message">No players listed for this team.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="td-section">
+    <h2 class="td-section-title">Recent Matches</h2>
+
+    <div class="match-group">
+                {% for match in recent_matches %}
+        <div class="match-card">
+        <div class="mc-team mc-home">
+            <div class="mc-logo">
+                {% if match.home_team.logo_url %}
+                    <img src="{{ match.home_team.logo_url }}" alt="{{ match.home_team.name }}" style="width:32px;height:32px;object-fit:contain;">
+                {% else %}
+                    {{ match.home_team.name|slice:":2"|upper }}
+                {% endif %}
+            </div>
+            <span class="mc-name {% if match.home_team == team %}mc-this-team{% endif %}">
+            {{ match.home_team.name }}
+            </span>
+        </div>
+
+        <div class="mc-centre">
+            <div class="mc-score">
+            <span class="mc-goals {% if match.home_score > match.away_score %}mc-winner{% endif %}">{{ match.home_score }}</span>
+            <span class="mc-dash">–</span>
+            <span class="mc-goals {% if match.away_score > match.home_score %}mc-winner{% endif %}">{{ match.away_score }}</span>
+            </div>
+            {% if match.status == 'live' %}
+                <span class="status-badge status-live">LIVE</span>
+            {% elif match.status == 'upcoming' %}
+                <span class="status-badge status-upcoming">{{ match.match_date|date:"d M Y" }}</span>
+            {% else %}
+                <span class="status-badge status-ft">FT</span>
+            {% endif %}
+        </div>
+
+        <div class="mc-team mc-away">
+            <span class="mc-name {% if match.away_team == team %}mc-this-team{% endif %}">
+            {{ match.away_team.name }}
+            </span>
+            <div class="mc-logo">
+                {% if match.away_team.logo_url %}
+                    <img src="{{ match.away_team.logo_url }}" alt="{{ match.away_team.name }}" style="width:32px;height:32px;object-fit:contain;">
+                {% else %}
+                    {{ match.away_team.name|slice:":2"|upper }}
+                {% endif %}
+            </div>
+        </div>
+        </div>
+          {% empty %}
+        <div class="empty-state">No recent matches found.</div>
+        {% endfor %}
+    </div>
+</div>
+<script>
+    const btn = document.getElementById('fav-btn');
+    const saved = JSON.parse(localStorage.getItem('pitchview_fav_team'));
+    if (saved && saved.id == btn.dataset.teamId) {
+        btn.textContent = '★ Your Favourite Team';
+        btn.classList.add('fav-btn-active');
+    }
+
+    function setFavoriteTeam(btn) {
+        const team = {
+        id: btn.dataset.teamId,
+        name: btn.dataset.teamName,
+        league: btn.dataset.teamLeague,
+        season: btn.dataset.teamSeason,
+        points: btn.dataset.teamPoints,
+        wins: btn.dataset.teamWins,
+        draws: btn.dataset.teamDraws,
+        losses: btn.dataset.teamLosses,
+        logo_url: btn.dataset.teamLogo,
+        };
+        localStorage.setItem('pitchview_fav_team', JSON.stringify(team));
+        btn.textContent = '★ Your Favorite Team';
+        btn.classList.add('fav-btn-active');
+    }
+</script>
+
+{% endblock %}

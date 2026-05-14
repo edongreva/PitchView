@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+
+<div class="page-header">
+    <h1 class="page-title">Players</h1>
+    <p class="page-sub">Goals, assists, and appearances</p>
+</div>
+
+<div class="players-controls">
+
+    <input
+        type="text"
+        id="player-search"
+        class="search-bar"
+        placeholder="Search player or team..."
+    />
+
+    <div class="position-filters">
+        <button class="pos-btn active" data-pos="all">All</button>
+        {% for position in positions %}
+        <button class="pos-btn" data-pos="{{ position }}">{{ position }}</button>
+        {% endfor %}
+    </div>
+
+</div>
+
+
+    <div class="table-wrapper">
+    <table class="standings-table" id="players-table">
+        <thead>
+        <tr>
+            <th class="text-left col-player">Player</th>
+            <th class="text-left col-team hide-mobile">Team</th>
+            <th class="text-left col-pos-col hide-mobile">Position</th>
+            <th class="col-stat">Apps</th>
+            <th class="col-stat">Goals</th>
+            <th class="col-stat">Assists</th>
+        </tr>
+        </thead>
+        <tbody id="players-body">
+        {% for player in player_list %}
+        <tr class="player-row"
+            data-name="{{ player.name|lower }}"
+            data-team="{{ player.team.name|lower }}"
+            data-position="{{ player.position }}">
+            <td>
+            <div class="player-cell">
+                <div class="player-avatar">
+                {% if player.photo_url %}
+                <img src="{{ player.photo_url }}" alt="{{ player.name }}">
+                {% else %}
+                {{ player.name|slice:":1"|upper }}
+                {% endif %}
+                </div>
+                <div>
+                <div class="player-name">
+                    <a href="{% url 'player_detail' player.id %}" class="player-name-link">{{ player.name }}</a>
+                </div>
+                    <div class="player-team-mobile">{{ player.team.name }}</div>
+                </div>
+            </div>
+            </td>
+            <td class="hide-mobile">
+            <span class="player-team-name">{{ player.team.name }}</span>
+            </td>
+            <td class="hide-mobile">
+            <span class="position-badge">{{ player.position }}</span>
+            </td>
+            <td class="text-center">{{ player.appearances }}</td>
+            <td class="text-center stat-goals">{{ player.goals }}</td>
+            <td class="text-center stat-assists">{{ player.assists }}</td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="6" class="empty-message">No players found.</td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<p class="no-results-msg" id="no-results">No players match your search.</p>
+
+<script src="{% static 'js/players.js' %}"></script>
+
+{% endblock %}
